@@ -114,7 +114,11 @@ footer p{margin:0}.fh{font:700 22px/1.3 Hahmlet,serif;margin-bottom:6px}
 .tile[aria-pressed=true]{outline:3px solid var(--c);outline-offset:2px}
 .filter{font-size:15px;color:var(--mute);margin:8px 0 0}
 .filter button{font:inherit;color:var(--c);background:none;border:0;text-decoration:underline;cursor:pointer;padding:4px;min-height:36px}
-.how .box{margin-top:18px;padding:16px 18px;border-radius:14px;background:var(--card);border:1px solid var(--line);max-width:42em}
+[hidden]{display:none!important}
+.tile small.add{color:var(--c);font-weight:600}
+.panel .hint{font-size:15px;color:var(--mute);margin:6px 0 0}
+.panel .err{color:#b3261e;font-size:15px;min-height:1.4em;margin:8px 0 0}
+.th .mine{position:absolute;right:6px;top:6px;font-size:11px;padding:1px 7px;border-radius:999px;background:var(--butter);color:#231c17}
 </style>
 </head>
 <body>
@@ -124,7 +128,7 @@ footer p{margin:0}.fh{font:700 22px/1.3 Hahmlet,serif;margin-bottom:6px}
     <h1>잔잔히, 오래 익어 가는</h1>
     <p class="lead">일곱 소모임과 개인 전시로 함께 채워 가는 졸업 후의 시간. 문을 눌러 전시실로 들어가 보세요.</p>
     <ul class="doors" id="doors" aria-label="전시실 목록"></ul>
-    <p class="info">언제든 열려 있는 상설 전시예요. 걸고 싶은 사진은 카톡으로 대표에게 보내 주세요.</p>
+    <p class="info">언제든 열려 있는 상설 전시예요. 전시실마다 '사진 올리기'로 누구나 사진을 걸 수 있어요.</p>
   </div>
 </header>
 <div class="notice" id="notice" hidden><p id="noticeText"></p></div>
@@ -132,36 +136,64 @@ footer p{margin:0}.fh{font:700 22px/1.3 Hahmlet,serif;margin-bottom:6px}
   <div id="rooms"></div>
   <section class="room" id="personal" style="--c:#3D5A80"><div class="wrap">
     <div class="rhead"><div class="ico" id="pico"></div><div><h2>개인 전시</h2><p class="tag">소모임에 속하지 않아도 괜찮아요</p></div></div>
-    <p class="desc">한 해 동안 혼자 해 온 것들을 걸었어요. 항목을 누르면 그 항목의 사진만 볼 수 있어요.</p>
+    <p class="desc">한 해 동안 혼자 해 온 것들을 걸어 주세요. 아래 항목을 누르면 그 항목으로 사진을 올릴 수 있어요.</p>
     <div class="tiles" id="tiles"></div>
     <h3 class="sub">개인 전시 사진</h3>
-    <div class="act"><span class="cnt" id="cnt-personal"></span><a class="btn sendlink" href="#how">사진 보내는 방법</a></div>
-    <p class="filter" id="filter" hidden></p>
+    <div class="act"><span class="cnt" id="cnt-personal"></span></div>
     <div class="gal" id="gal-personal"></div>
     <button class="btn more" type="button" id="more-personal" data-more="personal" hidden></button>
   </div></section>
   <section class="how" id="how"><div class="wrap">
-    <h2>사진 보내는 방법</h2>
+    <h2>사진 올리는 방법</h2>
     <ol>
-      <li>걸고 싶은 사진을 카톡으로 대표에게 보내 주세요.</li>
-      <li>어느 소모임인지, 개인 전시라면 어떤 항목(그림, 사진, 글, 도전, 만들기, 기록, 개발)인지 함께 적어 주세요. 한 줄 설명이 있으면 같이 걸어 드려요.</li>
+      <li>전시실의 '사진 올리기'를 누르고, 처음 한 번만 모임 암호를 넣어 주세요. 모임 암호는 대표에게 물어보면 돼요.</li>
+      <li>휴대폰 사진을 고르고 '올리기'를 누르면 끝이에요. 한 번에 10장까지, 크기는 자동으로 줄여서 올라가요.</li>
+      <li>올린 사진이 다른 분 화면에 보이기까지 1분쯤 걸려요.</li>
       <li>이 페이지는 링크만 있으면 누구나 볼 수 있어요. 사진 속 사람에게 공개 동의를 받아 주세요. 성인이 된 아이들 사진은 본인 동의가 꼭 필요해요.</li>
-      <li>내리고 싶은 사진이 있으면 언제든 대표에게 말해 주세요.</li>
-      <li>참여는 자유예요. 원하는 소모임과 개인만 함께합니다.</li>
+      <li>잘못 올렸다면 10분 안에는 사진을 눌러 '내리기'로 직접 지울 수 있어요. 그 뒤에는 대표에게 말해 주세요.</li>
+      <li>올리기가 어려우면 카톡으로 대표에게 보내 주세요. 대신 올려 드려요.</li>
     </ol>
   </div></section>
 </main>
 <footer><div class="wrap"><p class="fh">열려 있되, 강요하지 않습니다.</p><p>이우 졸업생 학부모 모임 · 소모임 온라인 전시</p></div></footer>
 <button class="btn top" id="top" type="button" aria-label="맨 위로">위로</button>
+<input type="file" id="picker" accept="image/*" multiple hidden>
+<div class="sheet" id="passSheet" hidden role="dialog" aria-modal="true" aria-labelledby="passT">
+  <div class="panel">
+    <h3 id="passT">모임 암호</h3>
+    <p class="hint">처음 한 번만 넣으면 이 휴대폰에서는 다시 묻지 않아요.</p>
+    <label for="passIn">모임 암호</label>
+    <input id="passIn" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <p class="err" id="passErr" role="alert"></p>
+    <div class="row"><button class="btn" type="button" id="passCancel">취소</button><button class="btn send" type="button" id="passGo">확인하고 사진 고르기</button></div>
+  </div>
+</div>
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheetT">
+  <div class="panel">
+    <h3 id="sheetT">사진 올리기</h3>
+    <p class="where" id="sheetWhere"></p>
+    <div class="prev" id="prev"></div>
+    <label for="upName">이름 (선택)</label>
+    <input id="upName" maxlength="20">
+    <label for="upCap">한 줄 설명 (선택)</label>
+    <input id="upCap" maxlength="80" placeholder="예: 첫 공연 날">
+    <p class="status" id="upStatus" role="status"></p>
+    <div class="row"><button class="btn" type="button" id="upCancel">취소</button><button class="btn send" type="button" id="upGo">올리기</button></div>
+  </div>
+</div>
 <div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="사진 크게 보기">
   <button class="btn lbx" type="button" id="lbClose">닫기</button>
   <figure><img id="lbImg" alt=""><figcaption><b id="lbCap"></b><span id="lbMeta"></span></figcaption></figure>
-  <div class="lbnav"><button class="btn" type="button" id="lbPrev">이전</button><button class="btn" type="button" id="lbNext">다음</button></div>
+  <div class="lbnav"><button class="btn" type="button" id="lbPrev">이전</button><button class="btn danger" type="button" id="lbDel" hidden>내리기</button><button class="btn" type="button" id="lbNext">다음</button></div>
 </div>
+<div class="toast" id="toast" role="status" hidden></div>
 <script>
 {
-// 사진 목록은 이 저장소의 photos 폴더에서 자동으로 읽어 와요.
+// 사진은 두 곳에서 모아 보여 줘요: 이 저장소의 photos 폴더(대표가 올린 것), Cloudinary(누구나 올린 것)
 const OWNER = 'leader221', REPO = 'iwoo-exhibit', BRANCH = 'main';
+const CLOUD = 'inursitq', PRESET = 'iwoo_exhibit';
+// 모임 암호는 원문 대신 계산값만 넣어 두었어요. 바꾸려면 대표가 Claude에게 요청하세요.
+const PASS_HASH = 4851406899381363, PASS_SEED = 1325;
 
 const $ = id => document.getElementById(id);
 const ICON = {
@@ -175,6 +207,7 @@ const ICON = {
   frame: '<rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="m6 17 4-5 3 3 2-2 3 4z" fill="currentColor"/>'
 };
 const ico = (k, col) => `<svg viewBox="0 0 24 24" style="color:${col}" aria-hidden="true">${ICON[k]}</svg>`;
+const PLUS = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 
 const ROOMS = [
   {id:'domisol', k:'note', c:'#6C4AB6', name:'도미솔', tag:'음악 소모임'},
@@ -186,7 +219,6 @@ const ROOMS = [
   {id:'garion', k:'ball', c:'#2E7D4F', name:'가리온 축구단', short:'가리온', tag:'축구 소모임'}
 ];
 const PCOL = '#3D5A80';
-// 개인 전시 항목: 폴더 이름 → 화면에 보이는 이름
 const KINDS = [
   {dir:'drawing', name:'그림'}, {dir:'photo', name:'사진'}, {dir:'writing', name:'글'}, {dir:'challenge', name:'도전'},
   {dir:'making', name:'만들기'}, {dir:'record', name:'기록'}, {dir:'dev', name:'개발'}
@@ -211,21 +243,35 @@ $('doors').innerHTML =
 $('rooms').innerHTML = ROOMS.map(r => `
 <section class="room" id="${r.id}" style="--c:${r.c}"><div class="wrap">
   <div class="rhead"><div class="ico">${ico(r.k, '#fff')}</div><div><h2>${r.name}</h2><p class="tag">${r.tag}</p></div></div>
-  <div class="act"><span class="cnt" id="cnt-${r.id}"></span><a class="btn sendlink" href="#how">사진 보내는 방법</a></div>
+  <div class="act"><span class="cnt" id="cnt-${r.id}"></span><button class="btn upb" type="button" data-up="${r.id}">${PLUS}사진 올리기</button></div>
   <div class="gal" id="gal-${r.id}"></div>
   <button class="btn more" type="button" id="more-${r.id}" data-more="${r.id}" hidden></button>
 </div></section>`).join('');
 $('pico').innerHTML = ico('frame', '#fff');
-$('tiles').innerHTML = KINDS.map(k => `<button class="tile" type="button" data-kind="${k.dir}" aria-pressed="false"><svg viewBox="0 0 200 200" aria-hidden="true">${ART[k.dir]}</svg><span>${k.name}<small id="kc-${k.dir}"></small></span></button>`).join('');
+$('tiles').innerHTML = KINDS.map(k => `<button class="tile" type="button" data-kind="${k.dir}"><svg viewBox="0 0 200 200" aria-hidden="true">${ART[k.dir]}</svg><span>${k.name}<small id="kc-${k.dir}"></small></span></button>`).join('');
 
-let photos = [], state = 'loading', kindFilter = '';
+const store = {
+  get: (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (_) { return d; } },
+  set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} }
+};
+let ghPhotos = [], clPhotos = [], localAdds = [], state = 'loading';
 const lists = {}, open = {};
 const IMG_RE = /\.(jpe?g|png|webp|gif|avif)$/i;
-const fmt = t => { if (!t) return ''; const d = new Date(t); return `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}`; };
+const fmt = t => { if (!t) return ''; const d = new Date(t); return isNaN(d) ? '' : `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}`; };
 const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const enc = p => p.split('/').map(encodeURIComponent).join('/');
+const PID_RE = /^[A-Za-z0-9_\-/]{1,200}$/, FMT_RE = /^[a-z0-9]{2,5}$/;
+const clUrl = (p, tr) => `https://res.cloudinary.com/${CLOUD}/image/upload/${tr}/v${p.ver}/${p.pid.split('/').map(encodeURIComponent).join('/')}.${p.fmt}`;
+const thumbUrl = p => p.src === 'cl' ? clUrl(p, 'c_fill,g_auto,w_400,h_400,f_auto,q_auto') : enc(p.path);
+const fullUrl = p => p.src === 'cl' ? clUrl(p, 'c_limit,w_1600,h_1600,f_auto,q_auto') : enc(p.path);
+let toastT = 0;
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 3800); }
 
-// 파일 이름에서 날짜와 설명을 읽어요. 예) 2027-03-12_첫 공연.jpg, KakaoTalk_20270312_123456789.jpg
+// 내가 방금 올린 사진(10분 안에는 직접 지울 수 있어요)
+const MINE_KEY = 'ex-mine-v1', DEL_WINDOW = 10 * 60 * 1000 - 30 * 1000;
+function mine() { const now = Date.now(); return store.get(MINE_KEY, []).filter(m => m && now - m.at < DEL_WINDOW); }
+function canDelete(p) { return p.src === 'cl' && mine().some(m => m.pid === p.pid); }
+
 function parseName(path) {
   let base = path.split('/').pop().replace(/\.[^.]+$/, '');
   let date = 0;
@@ -236,7 +282,7 @@ function parseName(path) {
   if (!/[가-힣A-Za-z]/.test(cap)) cap = '';
   return {cap: cap.slice(0, 80), date};
 }
-function toPhotos(paths) {
+function ghToPhotos(paths) {
   const out = [];
   for (const path of paths) {
     if (typeof path !== 'string' || !IMG_RE.test(path)) continue;
@@ -246,20 +292,35 @@ function toPhotos(paths) {
     if (room.startsWith('personal-')) { kind = room.slice(9); room = 'personal'; if (!KIND_NAME[kind]) continue; }
     else if (!NAME[room] || room === 'personal') continue;
     const {cap, date} = parseName(path);
-    out.push({path, room, kind, cap, date});
+    out.push({src: 'gh', key: 'gh:' + path, path, room, kind, cap, name: '', date});
   }
-  return out.sort((a, b) => (b.date - a.date) || (a.path < b.path ? 1 : -1));
+  return out;
+}
+function clToPhoto(r, room, kind) {
+  if (!r || typeof r.public_id !== 'string' || !PID_RE.test(r.public_id)) return null;
+  const fmtx = String(r.format || 'jpg').toLowerCase();
+  const custom = (r.context && r.context.custom) || {};
+  return {
+    src: 'cl', key: 'cl:' + r.public_id, pid: r.public_id, ver: Number(r.version) || 1, fmt: FMT_RE.test(fmtx) ? fmtx : 'jpg',
+    room, kind, cap: String(custom.caption || '').slice(0, 80), name: String(custom.name || '').slice(0, 20),
+    date: Date.parse(r.created_at) || 0
+  };
+}
+function allPhotos() {
+  const seen = new Set(), out = [];
+  for (const p of [...localAdds, ...clPhotos, ...ghPhotos]) { if (!seen.has(p.key)) { seen.add(p.key); out.push(p); } }
+  return out.sort((a, b) => (b.date - a.date) || (a.key < b.key ? 1 : -1));
 }
 
 function renderList(key, list, showKind) {
   const gal = $('gal-' + key), cnt = $('cnt-' + key), more = $('more-' + key);
   lists[key] = list;
-  cnt.textContent = state === 'loading' ? '불러오는 중…' : `사진 ${list.length}장`;
+  cnt.textContent = state === 'loading' && !list.length ? '불러오는 중…' : `사진 ${list.length}장`;
   gal.textContent = '';
   if (!list.length) {
     const d = document.createElement('div');
     d.className = 'empty';
-    d.textContent = state === 'loading' ? '사진을 불러오고 있어요.' : '아직 걸린 사진이 없어요.';
+    d.textContent = state === 'loading' ? '사진을 불러오고 있어요.' : (key === 'personal' ? '아직 걸린 사진이 없어요. 위 항목을 눌러 첫 사진을 올려 주세요.' : '아직 걸린 사진이 없어요. 첫 사진을 올려 주세요.');
     gal.append(d);
     more.hidden = true;
     return;
@@ -277,50 +338,174 @@ function renderList(key, list, showKind) {
     im.decoding = 'async';
     im.alt = '';
     im.addEventListener('error', () => b.classList.add('broken'));
-    im.src = enc(p.path);
+    im.src = p.preview || thumbUrl(p);
     b.append(im);
-    if (showKind && p.kind) {
-      const s = document.createElement('span');
-      s.className = 'kt';
-      s.textContent = KIND_NAME[p.kind];
-      b.append(s);
-    }
+    if (showKind && p.kind) { const s = document.createElement('span'); s.className = 'kt'; s.textContent = KIND_NAME[p.kind]; b.append(s); }
+    if (canDelete(p)) { const s = document.createElement('span'); s.className = 'mine'; s.textContent = '내 사진'; b.append(s); }
     gal.append(b);
   });
   more.hidden = list.length <= 9;
   more.textContent = open[key] ? '접기' : `사진 ${list.length}장 모두 보기`;
 }
 function renderAll() {
+  const photos = allPhotos();
   ROOMS.forEach(r => renderList(r.id, photos.filter(p => p.room === r.id), false));
   const pl = photos.filter(p => p.room === 'personal');
-  renderList('personal', kindFilter ? pl.filter(p => p.kind === kindFilter) : pl, true);
+  renderList('personal', pl, true);
   KINDS.forEach(k => {
-    const n = pl.filter(p => p.kind === k.dir).length;
-    $('kc-' + k.dir).textContent = n ? `${n}장` : '';
+    const n = pl.filter(p => p.kind === k.dir).length, el = $('kc-' + k.dir);
+    el.textContent = n ? `${n}장 · + 올리기` : '+ 올리기';
+    el.className = 'add';
   });
-  document.querySelectorAll('.tile').forEach(t => t.setAttribute('aria-pressed', String(t.dataset.kind === kindFilter)));
-  const f = $('filter');
-  f.hidden = !kindFilter;
-  if (kindFilter) {
-    f.textContent = `'${KIND_NAME[kindFilter]}' 사진만 보고 있어요. `;
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.id = 'clearFilter';
-    b.textContent = '모두 보기';
-    f.append(b);
-  }
 }
 
-let lbList = [], lbIdx = 0, lbOpener = null;
+// 모임 암호 (빠른 동기 해시: 같은 클릭 안에서 사진 고르기 창을 열기 위해)
+function cyrb53(str, seed) {
+  let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed;
+  for (let i = 0, ch; i < str.length; i++) { ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507); h1 ^= Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507); h2 ^= Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return 4294967296 * (2097151 & h2) + (h1 >>> 0);
+}
+const passOk = v => cyrb53('iwoo-exhibit:' + String(v || '').trim().toLowerCase(), PASS_SEED) === PASS_HASH;
+const unlocked = () => store.get('ex-pass', 0) === PASS_HASH;
+
+let target = null, files = [], urls = [], opener = null, upBusy = false;
+function openSheet(id) { $(id).hidden = false; document.body.style.overflow = 'hidden'; }
+function closeSheetEl(id) { $(id).hidden = true; if ($('sheet').hidden && $('passSheet').hidden && $('lb').hidden) document.body.style.overflow = ''; }
+function startUpload(room, kind, btn) {
+  target = {room, kind};
+  opener = btn;
+  if (!unlocked()) {
+    $('passIn').value = '';
+    $('passErr').textContent = '';
+    openSheet('passSheet');
+    $('passIn').focus();
+    return;
+  }
+  $('picker').value = '';
+  $('picker').click();
+}
+function tryPass() {
+  if (!passOk($('passIn').value)) { $('passErr').textContent = '암호가 맞지 않아요. 대표에게 다시 물어봐 주세요.'; $('passIn').select(); return; }
+  store.set('ex-pass', PASS_HASH);
+  closeSheetEl('passSheet');
+  $('picker').value = '';
+  $('picker').click();
+}
+$('passGo').addEventListener('click', tryPass);
+$('passIn').addEventListener('keydown', e => { if (e.key === 'Enter') tryPass(); });
+$('passCancel').addEventListener('click', () => { closeSheetEl('passSheet'); if (opener) opener.focus(); });
+
+$('picker').addEventListener('change', () => {
+  files = [...$('picker').files].filter(f => /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|heic|heif)$/i.test(f.name)).slice(0, 10);
+  if (!files.length) return;
+  urls.forEach(u => URL.revokeObjectURL(u));
+  urls = files.map(f => URL.createObjectURL(f));
+  const pv = $('prev');
+  pv.textContent = '';
+  urls.forEach(u => { const im = document.createElement('img'); im.alt = ''; im.src = u; pv.append(im); });
+  $('sheetWhere').textContent = (NAME[target.room] || '') + (target.kind ? ' · ' + KIND_NAME[target.kind] : '') + ` · 사진 ${files.length}장`;
+  $('upName').value = store.get('ex-name', '');
+  $('upCap').value = '';
+  $('upStatus').textContent = '';
+  openSheet('sheet');
+  $('upGo').focus();
+});
+function closeSheet() {
+  if (upBusy) return;
+  closeSheetEl('sheet');
+  urls.forEach(u => URL.revokeObjectURL(u));
+  urls = [];
+  files = [];
+  if (opener) opener.focus();
+}
+function loadImg(file) {
+  return new Promise((res, rej) => {
+    const u = URL.createObjectURL(file), im = new Image();
+    im.onload = () => { res(im); setTimeout(() => URL.revokeObjectURL(u), 1000); };
+    im.onerror = () => { URL.revokeObjectURL(u); rej(new Error('decode')); };
+    im.src = u;
+  });
+}
+async function shrink(file) {
+  let src;
+  try { src = await createImageBitmap(file, {imageOrientation: 'from-image'}); } catch (_) { src = await loadImg(file); }
+  const max = 1600, s = Math.min(1, max / Math.max(src.width, src.height));
+  const cv = document.createElement('canvas');
+  cv.width = Math.max(1, Math.round(src.width * s));
+  cv.height = Math.max(1, Math.round(src.height * s));
+  cv.getContext('2d').drawImage(src, 0, 0, cv.width, cv.height);
+  const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.85));
+  if (!blob) throw new Error('decode');
+  return blob;
+}
+const ctxEsc = v => String(v).replace(/[|=\\]/g, m => '\\' + m);
+async function uploadOne(file, name, cap) {
+  let blob;
+  try { blob = await shrink(file); } catch (_) { blob = file; }
+  if (blob.size > 10 * 1024 * 1024) throw new Error('too_large');
+  const fd = new FormData();
+  fd.append('file', blob, 'photo.jpg');
+  fd.append('upload_preset', PRESET);
+  const tags = ['iwoo-exhibit', 'ex-' + target.room];
+  if (target.kind) tags.push('ex-p-' + target.kind);
+  fd.append('tags', tags.join(','));
+  const ctx = [`room=${ctxEsc(target.room)}`];
+  if (target.kind) ctx.push(`kind=${ctxEsc(target.kind)}`);
+  if (cap) ctx.push(`caption=${ctxEsc(cap)}`);
+  if (name) ctx.push(`name=${ctxEsc(name)}`);
+  fd.append('context', ctx.join('|'));
+  const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD}/image/upload`, {method: 'POST', body: fd});
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.public_id) throw new Error((data.error && data.error.message) || String(res.status));
+  const p = clToPhoto({public_id: data.public_id, version: data.version, format: data.format, created_at: data.created_at,
+    context: {custom: {caption: cap, name}}}, target.room, target.kind || '');
+  if (p) {
+    localAdds.unshift(p);
+    if (data.delete_token) store.set(MINE_KEY, [...mine(), {pid: data.public_id, token: data.delete_token, at: Date.now()}]);
+  }
+}
+function upMsg(e) {
+  const m = String((e && e.message) || '');
+  if (m === 'too_large' || /too large|file size/i.test(m)) return '사진이 너무 커요. 다른 사진으로 올려 주세요.';
+  if (/format|invalid image/i.test(m)) return '이 사진 형식은 올릴 수 없었어요. 화면을 캡처해서 다시 올려 주세요.';
+  if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return '인터넷 연결을 확인하고 다시 올려 주세요.';
+  return '올리지 못했어요. 잠시 후 다시 시도해 주세요.';
+}
+async function doUpload() {
+  if (upBusy || !files.length) return;
+  upBusy = true;
+  $('upGo').disabled = $('upCancel').disabled = true;
+  const name = $('upName').value.trim().slice(0, 20), cap = $('upCap').value.trim().slice(0, 80);
+  store.set('ex-name', name);
+  let ok = 0, fail = 0, err = null;
+  for (let i = 0; i < files.length; i++) {
+    $('upStatus').textContent = `${i + 1} / ${files.length}장 올리는 중…`;
+    try { await uploadOne(files[i], name, cap); ok++; } catch (e) { fail++; err = e; }
+  }
+  upBusy = false;
+  $('upGo').disabled = $('upCancel').disabled = false;
+  renderAll();
+  if (!fail) { closeSheet(); toast(`사진 ${ok}장을 걸었어요. 다른 분 화면에는 1분쯤 뒤에 보여요.`); }
+  else $('upStatus').textContent = (ok ? `${ok}장은 올렸고 ${fail}장은 실패했어요. ` : '') + upMsg(err);
+}
+$('upGo').addEventListener('click', doUpload);
+$('upCancel').addEventListener('click', closeSheet);
+
+let lbList = [], lbIdx = 0, lbOpener = null, delArm = false;
 function showLB() {
   const p = lbList[lbIdx];
   if (!p) return;
-  $('lbImg').src = enc(p.path);
+  $('lbImg').src = p.preview || fullUrl(p);
   $('lbImg').alt = p.cap || '전시 사진';
   $('lbCap').textContent = p.cap || '';
-  $('lbMeta').textContent = [NAME[p.room], KIND_NAME[p.kind], fmt(p.date)].filter(Boolean).join(' · ');
+  $('lbMeta').textContent = [NAME[p.room], KIND_NAME[p.kind], p.name, fmt(p.date)].filter(Boolean).join(' · ');
   $('lbPrev').disabled = lbIdx === 0;
   $('lbNext').disabled = lbIdx >= lbList.length - 1;
+  $('lbDel').hidden = !canDelete(p);
+  delArm = false;
+  $('lbDel').textContent = '내리기';
 }
 function openLB(list, i, btn) {
   if (!list || !list[i]) return;
@@ -328,20 +513,40 @@ function openLB(list, i, btn) {
   lbIdx = i;
   lbOpener = btn;
   showLB();
-  $('lb').hidden = false;
-  document.body.style.overflow = 'hidden';
+  openSheet('lb');
   $('lbClose').focus();
 }
 function closeLB() {
-  $('lb').hidden = true;
+  closeSheetEl('lb');
   $('lbImg').removeAttribute('src');
-  document.body.style.overflow = '';
   if (lbOpener && document.contains(lbOpener)) lbOpener.focus();
 }
 const lbGo = d => { const n = lbIdx + d; if (n >= 0 && n < lbList.length) { lbIdx = n; showLB(); } };
 $('lbClose').addEventListener('click', closeLB);
 $('lbPrev').addEventListener('click', () => lbGo(-1));
 $('lbNext').addEventListener('click', () => lbGo(1));
+$('lbDel').addEventListener('click', async () => {
+  const p = lbList[lbIdx];
+  const m = p && mine().find(x => x.pid === p.pid);
+  if (!m) { $('lbDel').hidden = true; return; }
+  if (!delArm) { delArm = true; $('lbDel').textContent = '정말 내릴까요? 한 번 더 누르세요'; return; }
+  $('lbDel').disabled = true;
+  try {
+    const fd = new FormData();
+    fd.append('token', m.token);
+    const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD}/delete_by_token`, {method: 'POST', body: fd});
+    if (!res.ok) throw new Error(String(res.status));
+    store.set(MINE_KEY, mine().filter(x => x.pid !== p.pid));
+    hidden.add(p.key);
+    store.set(HIDE_KEY, [...hidden].slice(-200));
+    localAdds = localAdds.filter(x => x.key !== p.key);
+    clPhotos = clPhotos.filter(x => x.key !== p.key);
+    closeLB();
+    renderAll();
+    toast('사진을 내렸어요. 다른 분 화면에서는 1분쯤 뒤에 사라져요.');
+  } catch (_) { toast('내리지 못했어요. 대표에게 말해 주세요.'); }
+  $('lbDel').disabled = false;
+});
 let tx = null;
 $('lb').addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, {passive: true});
 $('lb').addEventListener('touchend', e => {
@@ -352,50 +557,79 @@ $('lb').addEventListener('touchend', e => {
 });
 
 document.addEventListener('click', e => {
-  if (e.target.id === 'clearFilter') { kindFilter = ''; open.personal = false; renderAll(); return; }
-  const t = e.target.closest('[data-kind],[data-more],.th');
+  const t = e.target.closest('[data-up],[data-kind],[data-more],.th');
   if (!t) return;
-  if (t.dataset.kind) { kindFilter = kindFilter === t.dataset.kind ? '' : t.dataset.kind; open.personal = false; renderAll(); }
+  if (t.dataset.up) startUpload(t.dataset.up, '', t);
+  else if (t.dataset.kind) startUpload('personal', t.dataset.kind, t);
   else if (t.dataset.more) { open[t.dataset.more] = !open[t.dataset.more]; renderAll(); }
   else if (t.classList.contains('th')) openLB(lists[t.dataset.key], Number(t.dataset.i), t);
 });
 document.addEventListener('keydown', e => {
-  if ($('lb').hidden) return;
-  if (e.key === 'Escape') closeLB();
-  if (e.key === 'ArrowRight') lbGo(1);
-  if (e.key === 'ArrowLeft') lbGo(-1);
+  if (!$('lb').hidden) {
+    if (e.key === 'Escape') closeLB();
+    if (e.key === 'ArrowRight') lbGo(1);
+    if (e.key === 'ArrowLeft') lbGo(-1);
+  } else if (e.key === 'Escape') {
+    if (!$('sheet').hidden) closeSheet();
+    else if (!$('passSheet').hidden) closeSheetEl('passSheet');
+  }
 });
 const topBtn = $('top');
 addEventListener('scroll', () => topBtn.classList.toggle('on', scrollY > 600), {passive: true});
 topBtn.addEventListener('click', () => scrollTo({top: 0, behavior: reduce() ? 'auto' : 'smooth'}));
 
 function note(msg) { $('noticeText').textContent = msg; $('notice').hidden = !msg; }
-const CACHE = 'ex-photos-v1', TTL = 10 * 60 * 1000;
-async function load() {
-  let cached = null;
-  try { cached = JSON.parse(localStorage.getItem(CACHE) || 'null'); } catch (_) {}
+// 방금 내린 사진은 목록 캐시(1분)가 갱신될 때까지 이 휴대폰에서 숨겨요
+const HIDE_KEY = 'ex-hidden-v1';
+const hidden = new Set(store.get(HIDE_KEY, []));
+
+async function loadGitHub() {
+  const CACHE = 'ex-photos-v1', TTL = 10 * 60 * 1000;
+  const cached = store.get(CACHE, null);
   if (cached && Array.isArray(cached.paths)) {
-    photos = toPhotos(cached.paths);
-    state = 'ready';
-    renderAll();
-    if (Date.now() - cached.at < TTL) return;
+    ghPhotos = ghToPhotos(cached.paths);
+    if (Date.now() - cached.at < TTL) return true;
   }
   try {
     const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/git/trees/${BRANCH}?recursive=1`, {headers: {Accept: 'application/vnd.github+json'}});
     if (!res.ok) throw new Error(String(res.status));
     const data = await res.json();
     const paths = (data.tree || []).filter(x => x.type === 'blob').map(x => x.path);
-    try { localStorage.setItem(CACHE, JSON.stringify({at: Date.now(), paths})); } catch (_) {}
-    photos = toPhotos(paths);
-    state = 'ready';
-    note('');
-  } catch (err) {
-    if (!cached) { state = 'ready'; note('사진 목록을 잠시 불러오지 못했어요. 조금 뒤에 다시 열어 주세요.'); }
-  }
+    store.set(CACHE, {at: Date.now(), paths});
+    ghPhotos = ghToPhotos(paths);
+    return true;
+  } catch (_) { return !!cached; }
+}
+async function loadCloud() {
+  const jobs = [...ROOMS.map(r => ({tag: 'ex-' + r.id, room: r.id, kind: ''})),
+    ...KINDS.map(k => ({tag: 'ex-p-' + k.dir, room: 'personal', kind: k.dir}))];
+  let okAny = false, restricted = false;
+  const results = await Promise.all(jobs.map(async j => {
+    try {
+      const res = await fetch(`https://res.cloudinary.com/${CLOUD}/image/list/${j.tag}.json?t=${Math.floor(Date.now() / 60000)}`);
+      if (res.status === 404) { okAny = true; return []; }
+      if (res.status === 401) { restricted = true; return []; }
+      if (!res.ok) return [];
+      okAny = true;
+      const data = await res.json();
+      return (data.resources || []).map(r => clToPhoto(r, j.room, j.kind)).filter(Boolean);
+    } catch (_) { return []; }
+  }));
+  if (restricted) console.warn('Cloudinary 사진 목록이 잠겨 있어요: Settings → Security → Resource list 제한을 풀어 주세요.');
+  clPhotos = results.flat().filter(p => !hidden.has(p.key));
+  const listed = new Set(clPhotos.map(p => p.key));
+  localAdds = localAdds.filter(p => !listed.has(p.key));
+  return okAny || restricted;
+}
+async function load() {
+  const [gh, cl] = await Promise.all([loadGitHub(), loadCloud()]);
+  state = 'ready';
+  note(!gh && !cl ? '사진 목록을 잠시 불러오지 못했어요. 조금 뒤에 다시 열어 주세요.' : '');
   renderAll();
 }
 renderAll();
 load();
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && state === 'ready') loadCloud().then(renderAll); });
 }
 </script>
 </body>

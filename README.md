@@ -2,7 +2,14 @@
 
 전시 페이지: https://leader221.github.io/iwoo-exhibit/
 
-## 사진 거는 방법 (대표용)
+## 누구나 올리는 사진 (Cloudinary)
+
+- 전시 페이지의 '사진 올리기'로 올린 사진은 Cloudinary 계정(cloud: `inursitq`)의 `iwoo-exhibit` 폴더에 저장돼요.
+- 처음 올릴 때 모임 암호를 물어봐요. 암호는 페이지에 원문이 아닌 계산값으로만 들어 있어요. 바꾸고 싶으면 Claude에게 새 암호로 바꿔 달라고 하면 돼요.
+- 엉뚱한 사진은 Cloudinary 관리 화면 → Assets → `iwoo-exhibit` 폴더에서 지우면 1분쯤 뒤 전시에서 사라져요.
+- 올린 사람은 10분 안에는 사진을 눌러 '내리기'로 직접 지울 수 있어요.
+
+## 대표가 직접 거는 방법 (GitHub)
 
 1. 카톡으로 받은 사진을 휴대폰이나 PC에 저장해요.
 2. 아래 표에서 맞는 폴더를 열고, 오른쪽 위 **Add file → Upload files**를 눌러 사진을 올려요.
