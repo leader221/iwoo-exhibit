@@ -297,7 +297,16 @@ const store = {
   get: (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (_) { return d; } },
   set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} }
 };
-let ghPhotos = [], clPhotos = [], localAdds = [], state = 'loading';
+let ghPhotos = [], clPhotos = [], state = 'loading';
+// 내가 올린 사진은 공개 목록에 잡힐 때까지(최대 하루) 이 휴대폰에 기억해 두고 함께 보여 줘요
+const PEND_KEY = 'ex-pending-v1', PEND_TTL = 24 * 60 * 60 * 1000;
+function pending() {
+  const now = Date.now();
+  return store.get(PEND_KEY, []).filter(p => p && typeof p.pid === 'string' && PID_RE.test(p.pid) && NAME[p.room] !== undefined && now - (p.at || 0) < PEND_TTL)
+    .map(p => ({src: 'cl', key: 'cl:' + p.pid, pid: p.pid, ver: Number(p.ver) || 1, fmt: FMT_RE.test(p.fmt) ? p.fmt : 'jpg', room: p.room,
+      kind: KIND_NAME[p.kind] ? p.kind : '', cap: String(p.cap || '').slice(0, 80), name: String(p.name || '').slice(0, 20), date: Number(p.date) || 0, at: p.at}));
+}
+const savePending = list => store.set(PEND_KEY, list.slice(-60).map(p => ({pid: p.pid, ver: p.ver, fmt: p.fmt, room: p.room, kind: p.kind, cap: p.cap, name: p.name, date: p.date, at: p.at})));
 const lists = {}, open = {};
 const IMG_RE = /\.(jpe?g|png|webp|gif|avif)$/i;
 const fmt = t => { if (!t) return ''; const d = new Date(t); return isNaN(d) ? '' : `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}`; };
@@ -351,7 +360,7 @@ function clToPhoto(r, room, kind) {
 }
 function allPhotos() {
   const seen = new Set(), out = [];
-  for (const p of [...localAdds, ...clPhotos, ...ghPhotos]) { if (!seen.has(p.key)) { seen.add(p.key); out.push(p); } }
+  for (const p of [...pending().filter(x => !hidden.has(x.key)), ...clPhotos, ...ghPhotos]) { if (!seen.has(p.key)) { seen.add(p.key); out.push(p); } }
   return out.sort((a, b) => (b.date - a.date) || (a.key < b.key ? 1 : -1));
 }
 
@@ -508,7 +517,7 @@ async function uploadOne(file, name, cap) {
   const p = clToPhoto({public_id: data.public_id, version: data.version, format: data.format, created_at: data.created_at,
     context: {custom: {caption: cap, name}}}, target.room, target.kind || '');
   if (p) {
-    localAdds.unshift(p);
+    savePending([...pending(), {...p, at: Date.now()}]);
     if (data.delete_token) store.set(MINE_KEY, [...mine(), {pid: data.public_id, token: data.delete_token, at: Date.now()}]);
   }
 }
@@ -586,7 +595,7 @@ $('lbDel').addEventListener('click', async () => {
     store.set(MINE_KEY, mine().filter(x => x.pid !== p.pid));
     hidden.add(p.key);
     store.set(HIDE_KEY, [...hidden].slice(-200));
-    localAdds = localAdds.filter(x => x.key !== p.key);
+    savePending(pending().filter(x => x.key !== p.key));
     clPhotos = clPhotos.filter(x => x.key !== p.key);
     closeLB();
     renderAll();
@@ -783,25 +792,24 @@ async function loadGitHub() {
   } catch (_) { return !!cached; }
 }
 async function loadCloud() {
-  const jobs = [...ROOMS.map(r => ({tag: 'ex-' + r.id, room: r.id, kind: ''})),
-    ...KINDS.map(k => ({tag: 'ex-p-' + k.dir, room: 'personal', kind: k.dir}))];
-  let okAny = false, restricted = false;
-  const results = await Promise.all(jobs.map(async j => {
-    try {
-      const res = await fetch(`https://res.cloudinary.com/${CLOUD}/image/list/${j.tag}.json?t=${Math.floor(Date.now() / 60000)}`);
-      if (res.status === 404) { okAny = true; return []; }
-      if (res.status === 401) { restricted = true; return []; }
-      if (!res.ok) return [];
-      okAny = true;
-      const data = await res.json();
-      return (data.resources || []).map(r => clToPhoto(r, j.room, j.kind)).filter(Boolean);
-    } catch (_) { return []; }
-  }));
-  if (restricted) console.warn('Cloudinary 사진 목록이 잠겨 있어요: Settings → Security → Resource list 제한을 풀어 주세요.');
-  clPhotos = results.flat().filter(p => !hidden.has(p.key));
-  const listed = new Set(clPhotos.map(p => p.key));
-  localAdds = localAdds.filter(p => !listed.has(p.key));
-  return okAny || restricted;
+  // 전시실별 목록 대신 전체 목록 하나(iwoo-exhibit)를 읽어요.
+  // 비어 있던 목록은 CDN에 '없음'으로 오래 남을 수 있어서, 항상 사진이 있는 전체 목록이 더 빨리 갱신돼요.
+  try {
+    const res = await fetch(`https://res.cloudinary.com/${CLOUD}/image/list/iwoo-exhibit.json?t=${Math.floor(Date.now() / 30000)}`, {cache: 'no-store'});
+    if (res.status === 401) { console.warn('Cloudinary 사진 목록이 잠겨 있어요: Settings → Security → Resource list 제한을 풀어 주세요.'); return true; }
+    if (res.status === 404) { clPhotos = []; return true; }
+    if (!res.ok) return false;
+    const data = await res.json();
+    clPhotos = (data.resources || []).map(r => {
+      const c = (r.context && r.context.custom) || {};
+      const room = String(c.room || ''), kind = String(c.kind || '');
+      if (NAME[room] === undefined || (room === 'personal' && !KIND_NAME[kind])) return null;
+      return clToPhoto(r, room, room === 'personal' ? kind : '');
+    }).filter(p => p && !hidden.has(p.key));
+    const listed = new Set(clPhotos.map(p => p.key));
+    savePending(pending().filter(p => !listed.has(p.key)));
+    return true;
+  } catch (_) { return false; }
 }
 async function load() {
   const [gh, cl] = await Promise.all([loadGitHub(), loadCloud()]);
@@ -812,6 +820,7 @@ async function load() {
 renderAll();
 load();
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && state === 'ready') loadCloud().then(renderAll); });
+setInterval(() => { if (document.visibilityState === 'visible' && state === 'ready') loadCloud().then(renderAll); }, 60000);
 }
 </script>
 </body>
