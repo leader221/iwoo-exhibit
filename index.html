@@ -115,6 +115,22 @@ footer p{margin:0}.fh{font:700 22px/1.3 Hahmlet,serif;margin-bottom:6px}
 .filter{font-size:15px;color:var(--mute);margin:8px 0 0}
 .filter button{font:inherit;color:var(--c);background:none;border:0;text-decoration:underline;cursor:pointer;padding:4px;min-height:36px}
 [hidden]{display:none!important}
+#passSheet{z-index:35}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.info a{color:#fff8f0}
+.lb{overflow-y:auto}
+.lb figure{flex:none;margin:8px 0}
+.lb img{max-height:58vh}
+.cm{width:100%;max-width:640px;margin:18px auto 8px;background:#1f1915;border-radius:16px;padding:14px 16px;color:#f3ece4}
+.cm h3{font-size:18px;margin:0 0 10px}
+.cm ul{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:10px}
+.cm li b{font-size:15px}.cm li time{font-size:13px;color:#b9ada2;margin-inline-start:8px}.cm li p{margin:2px 0 0;font-size:16px}
+.cm .none{color:#b9ada2;font-size:15px}
+.cm input{background:#2a231d;color:#f3ece4;border-color:#4a3f36}
+.cm .row2{display:flex;gap:8px;margin-top:8px}.cm .row2 input{flex:1}
+.cm .send{flex:none;background:#e2612b;color:#fff;border-color:transparent;font-weight:600}
+.cm .status{color:#c9bdb0;margin-top:6px}
+.gb .more{margin-top:12px}
 .tile small.add{color:var(--c);font-weight:600}
 .panel .hint{font-size:15px;color:var(--mute);margin:6px 0 0}
 .panel .err{color:#b3261e;font-size:15px;min-height:1.4em;margin:8px 0 0}
@@ -128,7 +144,7 @@ footer p{margin:0}.fh{font:700 22px/1.3 Hahmlet,serif;margin-bottom:6px}
     <h1>잔잔히, 오래 익어 가는</h1>
     <p class="lead">일곱 소모임과 개인 전시로 함께 채워 가는 졸업 후의 시간. 문을 눌러 전시실로 들어가 보세요.</p>
     <ul class="doors" id="doors" aria-label="전시실 목록"></ul>
-    <p class="info">언제든 열려 있는 상설 전시예요. 전시실마다 '사진 올리기'로 누구나 사진을 걸 수 있어요.</p>
+    <p class="info">언제든 열려 있는 상설 전시예요. 전시실마다 '사진 올리기'로 누구나 사진을 걸 수 있어요. <a href="#guestbook">방명록 남기기</a></p>
   </div>
 </header>
 <div class="notice" id="notice" hidden><p id="noticeText"></p></div>
@@ -143,6 +159,20 @@ footer p{margin:0}.fh{font:700 22px/1.3 Hahmlet,serif;margin-bottom:6px}
     <div class="gal" id="gal-personal"></div>
     <button class="btn more" type="button" id="more-personal" data-more="personal" hidden></button>
   </div></section>
+  <section class="gb" id="guestbook"><div class="wrap">
+    <h2>방명록</h2>
+    <p class="desc">전시를 보고 한마디 남겨 주세요. 이름은 비워 두어도 돼요.</p>
+    <form id="gbform" autocomplete="off">
+      <label class="f" for="gn">이름 (선택)</label>
+      <input id="gn" maxlength="20">
+      <label class="f" for="gm">남길 말</label>
+      <textarea id="gm" maxlength="300" placeholder="응원이나 소감을 적어 주세요"></textarea>
+      <button class="btn send" type="submit">남기기</button>
+      <p class="status" id="gbStatus" role="status"></p>
+    </form>
+    <ul class="entries" id="entries"></ul>
+    <button class="btn more" type="button" id="gbMore" hidden>이전 글 더 보기</button>
+  </div></section>
   <section class="how" id="how"><div class="wrap">
     <h2>사진 올리는 방법</h2>
     <ol>
@@ -150,7 +180,8 @@ footer p{margin:0}.fh{font:700 22px/1.3 Hahmlet,serif;margin-bottom:6px}
       <li>휴대폰 사진을 고르고 '올리기'를 누르면 끝이에요. 한 번에 10장까지, 크기는 자동으로 줄여서 올라가요.</li>
       <li>올린 사진이 다른 분 화면에 보이기까지 1분쯤 걸려요.</li>
       <li>이 페이지는 링크만 있으면 누구나 볼 수 있어요. 사진 속 사람에게 공개 동의를 받아 주세요. 성인이 된 아이들 사진은 본인 동의가 꼭 필요해요.</li>
-      <li>잘못 올렸다면 10분 안에는 사진을 눌러 '내리기'로 직접 지울 수 있어요. 그 뒤에는 대표에게 말해 주세요.</li>
+      <li>사진을 누르면 크게 보이고, 아래에 댓글을 남길 수 있어요. 방명록과 댓글도 처음 한 번은 모임 암호를 물어봐요.</li>
+      <li>잘못 올린 사진은 10분 안에는 사진을 눌러 '내리기'로 직접 지울 수 있어요. 그 뒤의 사진이나 댓글·방명록을 지우고 싶으면 대표에게 말해 주세요.</li>
       <li>올리기가 어려우면 카톡으로 대표에게 보내 주세요. 대신 올려 드려요.</li>
     </ol>
   </div></section>
@@ -165,7 +196,7 @@ footer p{margin:0}.fh{font:700 22px/1.3 Hahmlet,serif;margin-bottom:6px}
     <label for="passIn">모임 암호</label>
     <input id="passIn" autocomplete="off" autocapitalize="off" spellcheck="false">
     <p class="err" id="passErr" role="alert"></p>
-    <div class="row"><button class="btn" type="button" id="passCancel">취소</button><button class="btn send" type="button" id="passGo">확인하고 사진 고르기</button></div>
+    <div class="row"><button class="btn" type="button" id="passCancel">취소</button><button class="btn send" type="button" id="passGo">확인</button></div>
   </div>
 </div>
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheetT">
@@ -185,6 +216,16 @@ footer p{margin:0}.fh{font:700 22px/1.3 Hahmlet,serif;margin-bottom:6px}
   <button class="btn lbx" type="button" id="lbClose">닫기</button>
   <figure><img id="lbImg" alt=""><figcaption><b id="lbCap"></b><span id="lbMeta"></span></figcaption></figure>
   <div class="lbnav"><button class="btn" type="button" id="lbPrev">이전</button><button class="btn danger" type="button" id="lbDel" hidden>내리기</button><button class="btn" type="button" id="lbNext">다음</button></div>
+  <section class="cm" aria-labelledby="cmH">
+    <h3 id="cmH">댓글 <span id="cmCount"></span></h3>
+    <ul id="cmList"></ul>
+    <form id="cmForm" autocomplete="off">
+      <label class="vh" for="cmName">이름 (선택)</label>
+      <input id="cmName" maxlength="20" placeholder="이름 (선택)">
+      <div class="row2"><label class="vh" for="cmText">댓글</label><input id="cmText" maxlength="300" placeholder="댓글 남기기"><button class="btn send" type="submit">남기기</button></div>
+      <p class="status" id="cmStatus" role="status"></p>
+    </form>
+  </section>
 </div>
 <div class="toast" id="toast" role="status" hidden></div>
 <script>
@@ -192,6 +233,8 @@ footer p{margin:0}.fh{font:700 22px/1.3 Hahmlet,serif;margin-bottom:6px}
 // 사진은 두 곳에서 모아 보여 줘요: 이 저장소의 photos 폴더(대표가 올린 것), Cloudinary(누구나 올린 것)
 const OWNER = 'leader221', REPO = 'iwoo-exhibit', BRANCH = 'main';
 const CLOUD = 'inursitq', PRESET = 'iwoo_exhibit';
+// 방명록과 댓글은 Firebase(Firestore)에 저장돼요
+const FS = 'https://firestore.googleapis.com/v1/projects/iwoo-exhibit/databases/(default)/documents';
 // 모임 암호는 원문 대신 계산값만 넣어 두었어요. 바꾸려면 대표가 Claude에게 요청하세요.
 const PASS_HASH = 4851406899381363, PASS_SEED = 1325;
 
@@ -370,32 +413,35 @@ function cyrb53(str, seed) {
 const passOk = v => cyrb53('iwoo-exhibit:' + String(v || '').trim().toLowerCase(), PASS_SEED) === PASS_HASH;
 const unlocked = () => store.get('ex-pass', 0) === PASS_HASH;
 
-let target = null, files = [], urls = [], opener = null, upBusy = false;
+let target = null, files = [], urls = [], opener = null, upBusy = false, afterPass = null;
+// 쓰기 전에 모임 암호 확인: 통과하면 같은 클릭 안에서 바로 이어서 실행해요
+function needPass(action, btn) {
+  if (unlocked()) { action(); return; }
+  afterPass = action;
+  opener = btn || opener;
+  $('passIn').value = '';
+  $('passErr').textContent = '';
+  openSheet('passSheet');
+  $('passIn').focus();
+}
 function openSheet(id) { $(id).hidden = false; document.body.style.overflow = 'hidden'; }
 function closeSheetEl(id) { $(id).hidden = true; if ($('sheet').hidden && $('passSheet').hidden && $('lb').hidden) document.body.style.overflow = ''; }
 function startUpload(room, kind, btn) {
   target = {room, kind};
   opener = btn;
-  if (!unlocked()) {
-    $('passIn').value = '';
-    $('passErr').textContent = '';
-    openSheet('passSheet');
-    $('passIn').focus();
-    return;
-  }
-  $('picker').value = '';
-  $('picker').click();
+  needPass(() => { $('picker').value = ''; $('picker').click(); }, btn);
 }
 function tryPass() {
   if (!passOk($('passIn').value)) { $('passErr').textContent = '암호가 맞지 않아요. 대표에게 다시 물어봐 주세요.'; $('passIn').select(); return; }
   store.set('ex-pass', PASS_HASH);
   closeSheetEl('passSheet');
-  $('picker').value = '';
-  $('picker').click();
+  const a = afterPass;
+  afterPass = null;
+  if (a) a();
 }
 $('passGo').addEventListener('click', tryPass);
 $('passIn').addEventListener('keydown', e => { if (e.key === 'Enter') tryPass(); });
-$('passCancel').addEventListener('click', () => { closeSheetEl('passSheet'); if (opener) opener.focus(); });
+$('passCancel').addEventListener('click', () => { afterPass = null; closeSheetEl('passSheet'); if (opener) opener.focus(); });
 
 $('picker').addEventListener('change', () => {
   files = [...$('picker').files].filter(f => /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|heic|heif)$/i.test(f.name)).slice(0, 10);
@@ -506,6 +552,7 @@ function showLB() {
   $('lbDel').hidden = !canDelete(p);
   delArm = false;
   $('lbDel').textContent = '내리기';
+  showComments(p);
 }
 function openLB(list, i, btn) {
   if (!list || !list[i]) return;
@@ -548,8 +595,9 @@ $('lbDel').addEventListener('click', async () => {
   $('lbDel').disabled = false;
 });
 let tx = null;
-$('lb').addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, {passive: true});
-$('lb').addEventListener('touchend', e => {
+const lbFig = $('lb').querySelector('figure');
+lbFig.addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, {passive: true});
+lbFig.addEventListener('touchend', e => {
   if (tx === null) return;
   const dx = e.changedTouches[0].clientX - tx;
   tx = null;
@@ -566,9 +614,11 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('keydown', e => {
   if (!$('lb').hidden) {
+    const typing = /^(INPUT|TEXTAREA)$/.test(e.target.tagName);
+    if (e.key === 'Escape' && !$('passSheet').hidden) { afterPass = null; closeSheetEl('passSheet'); return; }
     if (e.key === 'Escape') closeLB();
-    if (e.key === 'ArrowRight') lbGo(1);
-    if (e.key === 'ArrowLeft') lbGo(-1);
+    if (!typing && e.key === 'ArrowRight') lbGo(1);
+    if (!typing && e.key === 'ArrowLeft') lbGo(-1);
   } else if (e.key === 'Escape') {
     if (!$('sheet').hidden) closeSheet();
     else if (!$('passSheet').hidden) closeSheetEl('passSheet');
@@ -577,6 +627,138 @@ document.addEventListener('keydown', e => {
 const topBtn = $('top');
 addEventListener('scroll', () => topBtn.classList.toggle('on', scrollY > 600), {passive: true});
 topBtn.addEventListener('click', () => scrollTo({top: 0, behavior: reduce() ? 'auto' : 'smooth'}));
+
+// ── 방명록과 댓글 (Firestore REST) ──
+const fsStr = v => ({stringValue: String(v)});
+function fsDoc(d) {
+  const f = (d && d.fields) || {};
+  const g = k => (f[k] && (f[k].stringValue ?? f[k].timestampValue)) || '';
+  return {id: String(d.name || '').split('/').pop(), n: String(g('n')).slice(0, 20), m: String(g('m')).slice(0, 300), p: String(g('p')), t: Date.parse(g('t')) || Date.parse(d.createTime) || 0};
+}
+async function fsCreate(coll, fields) {
+  const body = {fields: {}};
+  for (const [k, v] of Object.entries(fields)) body.fields[k] = fsStr(v);
+  body.fields.t = {timestampValue: new Date().toISOString()};
+  const res = await fetch(`${FS}/${coll}`, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+  if (!res.ok) throw new Error(String(res.status));
+  return fsDoc(await res.json());
+}
+const writeMsg = e => /Failed to fetch|NetworkError|Load failed/i.test(String(e && e.message)) ? '인터넷 연결을 확인하고 다시 시도해 주세요.' : '남기지 못했어요. 잠시 후 다시 시도해 주세요.';
+function entryEl(en, cls) {
+  const li = document.createElement('li'), b = document.createElement('b'), t = document.createElement('time'), p = document.createElement('p');
+  if (cls) li.className = cls;
+  b.textContent = en.n || '이름 없이';
+  t.textContent = fmt(en.t);
+  p.textContent = en.m;
+  li.append(b, t, p);
+  return li;
+}
+
+// 방명록
+let gbItems = [], gbToken = '', gbLoaded = false, gbBusy = false;
+function renderGb() {
+  const ul = $('entries');
+  ul.textContent = '';
+  if (!gbItems.length) {
+    const li = document.createElement('li');
+    li.className = 'none';
+    li.textContent = gbLoaded ? '아직 방명록이 비어 있어요. 첫 응원을 남겨 주세요.' : '방명록을 불러오고 있어요.';
+    ul.append(li);
+  } else gbItems.forEach(en => ul.append(entryEl(en)));
+  $('gbMore').hidden = !gbToken;
+}
+async function loadGb(more) {
+  try {
+    const q = new URLSearchParams({pageSize: '30', orderBy: 't desc'});
+    if (more && gbToken) q.set('pageToken', gbToken);
+    const res = await fetch(`${FS}/guestbook?${q}`);
+    if (!res.ok) throw new Error(String(res.status));
+    const data = await res.json();
+    const items = (data.documents || []).map(fsDoc).filter(x => x.m);
+    const seen = new Set(gbItems.map(x => x.id));
+    gbItems = more ? gbItems.concat(items.filter(x => !seen.has(x.id))) : items;
+    gbToken = data.nextPageToken || '';
+  } catch (_) { if (!gbItems.length) $('gbStatus').textContent = '방명록을 잠시 불러오지 못했어요.'; }
+  gbLoaded = true;
+  renderGb();
+}
+$('gbMore').addEventListener('click', () => loadGb(true));
+$('gn').value = store.get('ex-name', '');
+$('gbform').addEventListener('submit', e => {
+  e.preventDefault();
+  const n = $('gn').value.trim().slice(0, 20), m = $('gm').value.trim().slice(0, 300);
+  if (!m) { $('gbStatus').textContent = '남길 말을 적어 주세요.'; $('gm').focus(); return; }
+  needPass(async () => {
+    if (gbBusy) return;
+    gbBusy = true;
+    $('gbStatus').textContent = '남기는 중…';
+    try {
+      const en = await fsCreate('guestbook', {n, m});
+      store.set('ex-name', n);
+      gbItems.unshift(en);
+      $('gm').value = '';
+      $('gbStatus').textContent = '고마워요! 방명록에 남겼어요.';
+      renderGb();
+    } catch (err) { $('gbStatus').textContent = writeMsg(err); }
+    gbBusy = false;
+  }, e.submitter);
+});
+if ('IntersectionObserver' in window) {
+  const io = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) { io.disconnect(); loadGb(false); } }, {rootMargin: '800px'});
+  io.observe($('guestbook'));
+} else loadGb(false);
+renderGb();
+
+// 사진 댓글
+const cmCache = new Map();
+let cmKey = '', cmBusy = false;
+function renderCm(key) {
+  if (key !== cmKey) return;
+  const list = cmCache.get(key), ul = $('cmList');
+  ul.textContent = '';
+  if (!list) { const li = document.createElement('li'); li.className = 'none'; li.textContent = '댓글을 불러오고 있어요.'; ul.append(li); $('cmCount').textContent = ''; return; }
+  $('cmCount').textContent = list.length ? String(list.length) : '';
+  if (!list.length) { const li = document.createElement('li'); li.className = 'none'; li.textContent = '첫 댓글을 남겨 주세요.'; ul.append(li); return; }
+  list.forEach(c => ul.append(entryEl(c)));
+}
+async function loadCm(key) {
+  try {
+    const body = {structuredQuery: {from: [{collectionId: 'comments'}], where: {fieldFilter: {field: {fieldPath: 'p'}, op: 'EQUAL', value: fsStr(key)}}, limit: 200}};
+    const res = await fetch(`${FS}:runQuery`, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+    if (!res.ok) throw new Error(String(res.status));
+    const rows = await res.json();
+    const list = (Array.isArray(rows) ? rows : []).filter(r => r.document).map(r => fsDoc(r.document)).filter(c => c.m).sort((a, b) => a.t - b.t);
+    cmCache.set(key, list);
+  } catch (_) { if (!cmCache.has(key)) cmCache.set(key, []); if (key === cmKey) $('cmStatus').textContent = '댓글을 잠시 불러오지 못했어요.'; }
+  renderCm(key);
+}
+function showComments(p) {
+  cmKey = p.key;
+  $('cmStatus').textContent = '';
+  $('cmName').value = store.get('ex-name', '');
+  renderCm(cmKey);
+  loadCm(cmKey);
+}
+$('cmForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const key = cmKey, n = $('cmName').value.trim().slice(0, 20), m = $('cmText').value.trim().slice(0, 300);
+  if (!key) return;
+  if (!m) { $('cmStatus').textContent = '댓글을 적어 주세요.'; $('cmText').focus(); return; }
+  needPass(async () => {
+    if (cmBusy) return;
+    cmBusy = true;
+    $('cmStatus').textContent = '남기는 중…';
+    try {
+      const c = await fsCreate('comments', {p: key, n, m});
+      store.set('ex-name', n);
+      cmCache.set(key, [...(cmCache.get(key) || []), c]);
+      $('cmText').value = '';
+      $('cmStatus').textContent = '';
+      renderCm(key);
+    } catch (err) { $('cmStatus').textContent = writeMsg(err); }
+    cmBusy = false;
+  }, e.submitter);
+});
 
 function note(msg) { $('noticeText').textContent = msg; $('notice').hidden = !msg; }
 // 방금 내린 사진은 목록 캐시(1분)가 갱신될 때까지 이 휴대폰에서 숨겨요
